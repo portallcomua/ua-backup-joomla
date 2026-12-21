@@ -12,7 +12,7 @@ use Joomla\CMS\Uri\Uri;
 final class PayBoxLicense
 {
     public const API_BASE = 'https://uaserver.pp.ua/wp-json/upb/v1';
-    public const SERVICE = 'ua-backup';
+    public const SERVICE = 'ua-backup-joomla';
 
     public static function buyerEmail(): string
     {
