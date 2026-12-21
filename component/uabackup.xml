@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="component" method="upgrade">
+  <name>com_uabackup</name>
+  <author>UAServer</author>
+  <version>1.1.1</version>
+  <description>UA Backup PRO for Joomla — full site &amp; database ZIP backup, standalone installer.php restore, Local ↔ Hosting sync, uk/en, GitHub updates, and Pay Box PRO.</description>
+  <license>GPL-2.0-or-later</license>
+  <namespace path="src">UAServer\Component\UABackup</namespace>
+  <administration>
+    <menu>UA Backup PRO v1.1.1</menu>
+    <files folder="admin">
+      <filename>index.html</filename>
+      <folder>services</folder>
+      <folder>src</folder>
+      <folder>tmpl</folder>
+      <folder>language</folder>
+    </files>
+  </administration>
+  <updateservers>
+    <server type="extension" name="UA Backup PRO Joomla">https://raw.githubusercontent.com/portallcomua/ua-backup-joomla/main/update-manifest.xml</server>
+  </updateservers>
+</extension>

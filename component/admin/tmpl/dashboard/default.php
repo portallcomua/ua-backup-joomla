@@ -1,0 +1,361 @@
+<?php
+declare(strict_types=1);
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Session\Session;
+use UAServer\Component\UABackup\Administrator\Model\I18n;
+use UAServer\Component\UABackup\Administrator\Model\PayBoxLicense;
+
+HTMLHelper::_('bootstrap.tab');
+$uk = I18n::isUk();
+$t = static fn (string $k): string => I18n::t($k);
+$token = Session::getFormToken();
+$esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+?>
+<style>
+  .uab-tabs .tab-pane { display: none; }
+  .uab-tabs .tab-pane.active { display: block; }
+  .uab-tabs .nav-link { cursor: pointer; }
+</style>
+<div class="container-fluid py-2 uab-tabs">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-0"><?php echo $esc($t('title')); ?> <small class="text-muted fs-6">1.1.1</small>
+        <span class="badge <?php echo $this->isPro ? 'bg-success' : 'bg-secondary'; ?> ms-2"><?php echo $this->isPro ? 'PRO' : 'Free'; ?></span>
+      </h1>
+      <div class="small text-muted"><?php echo $esc($t('subtitle')); ?> · <?php echo $esc($t('lang_badge')); ?></div>
+    </div>
+    <div id="uab-notice" class="small fw-semibold"></div>
+  </div>
+
+  <?php if (!empty($this->updateInfo['has_update'])): ?>
+    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+      <span><?php echo $uk ? 'Доступна нова версія на GitHub:' : 'New version available on GitHub:'; ?> <strong>v<?php echo $esc($this->updateInfo['latest']); ?></strong></span>
+      <a class="btn btn-sm btn-dark" href="<?php echo $esc($this->updateInfo['download_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo $esc($t('btn_download')); ?></a>
+    </div>
+  <?php endif; ?>
+
+  <?php if (!$this->isPro && ($this->checkoutUrl !== '' || $this->privatUrl !== '')): ?>
+    <div class="alert alert-primary d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <strong><?php echo $uk ? 'Доступна PRO-версія UA Backup' : 'UA Backup PRO is available'; ?></strong>
+        <?php if ($this->proPrice !== ''): ?> · <span class="fw-semibold"><?php echo $esc($this->proPrice); ?></span><?php endif; ?>
+        <div class="small"><?php echo $uk ? 'Синхронізація Local ↔ Hosting та автоматична активація за email після оплати.' : 'Local ↔ Hosting sync with automatic email-based activation after payment.'; ?></div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <?php if ($this->checkoutUrl !== ''): ?>
+          <a class="btn btn-sm btn-primary" href="<?php echo $esc($this->checkoutUrl); ?>" target="_blank" rel="noopener noreferrer"><?php echo $esc($t('btn_buy_freemius')); ?></a>
+        <?php endif; ?>
+        <?php if ($this->privatUrl !== ''): ?>
+          <a class="btn btn-sm btn-outline-primary" href="<?php echo $esc($this->privatUrl); ?>" target="_blank" rel="noopener noreferrer"><?php echo $uk ? 'Приват Конверт' : 'Privat Konvert'; ?></a>
+        <?php endif; ?>
+      </div>
+    </div>
+  <?php endif; ?>
+
+  <ul class="nav nav-tabs" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-uab-tab="#uab-backups" type="button" id="uab-tab-backups-btn"><?php echo $esc($t('tab_backups')); ?> (<span id="uab-backup-count"><?php echo count($this->backups); ?></span>)</button></li>
+    <li class="nav-item"><button class="nav-link" data-uab-tab="#uab-restore" type="button"><?php echo $esc($t('tab_restore')); ?></button></li>
+    <li class="nav-item"><button class="nav-link" data-uab-tab="#uab-sync" type="button"><?php echo $esc($t('tab_sync')); ?></button></li>
+    <li class="nav-item"><button class="nav-link" data-uab-tab="#uab-selftest" type="button"><?php echo $esc($t('tab_selftest')); ?></button></li>
+    <li class="nav-item"><button class="nav-link" data-uab-tab="#uab-pro" type="button"><?php echo $esc($t('tab_pro')); ?></button></li>
+  </ul>
+
+  <div class="tab-content border border-top-0 bg-white p-3">
+    <section class="tab-pane active" id="uab-backups">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <button type="button" id="uab-create-btn" class="btn btn-primary"><?php echo $esc($t('btn_create')); ?></button>
+        <button type="button" id="uab-cancel-btn" class="btn btn-outline-danger d-none"><?php echo $uk ? 'Зупинити' : 'Stop'; ?></button>
+      </div>
+      <div id="uab-progress-wrap" class="border rounded bg-light p-3 mb-3 d-none">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small mb-2">
+          <strong id="uab-progress-label"><?php echo $uk ? 'Підготовка...' : 'Preparing...'; ?></strong>
+          <span id="uab-progress-meta" class="text-muted font-monospace">0%</span>
+        </div>
+        <div class="progress" style="height: 22px;">
+          <div id="uab-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary fw-semibold" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+        </div>
+      </div>
+      <table class="table table-sm table-striped">
+        <thead><tr><th><?php echo $uk ? 'Архів' : 'Archive'; ?></th><th><?php echo $uk ? 'Дата (UTC)' : 'Date (UTC)'; ?></th><th><?php echo $uk ? 'Розмір' : 'Size'; ?></th><th><?php echo $uk ? 'Дії' : 'Actions'; ?></th></tr></thead>
+        <tbody id="uab-backups-tbody">
+          <?php if (!$this->backups): ?>
+            <tr id="uab-empty-row"><td colspan="4" class="text-muted"><?php echo $uk ? 'Резервних копій ще немає.' : 'No backups yet.'; ?></td></tr>
+          <?php endif; ?>
+          <?php foreach ($this->backups as $b): ?>
+            <tr>
+              <td><code><?php echo $esc($b['name']); ?></code></td>
+              <td><?php echo $esc($b['date']); ?></td>
+              <td><?php echo number_format((int) $b['size'] / 1048576, 2); ?> MB</td>
+              <td class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-primary" href="index.php?option=com_uabackup&task=display.download&name=<?php echo rawurlencode((string) $b['name']); ?>&<?php echo $esc($token); ?>=1"><?php echo $esc($t('btn_download')); ?></a>
+                <button type="button" class="btn btn-sm btn-outline-danger uab-del" data-name="<?php echo $esc($b['name']); ?>"><?php echo $esc($t('btn_delete')); ?></button>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="tab-pane" id="uab-restore">
+      <ol class="mb-0">
+        <li><?php echo $uk ? 'Створіть бекап і скачайте ZIP-архів.' : 'Create a backup and download the ZIP archive.'; ?></li>
+        <li><?php echo $uk ? 'Розпакуйте архів у кореневу теку нового сайту Joomla.' : 'Extract the archive into the root folder of the target Joomla site.'; ?></li>
+        <li><?php echo $uk ? 'Відкрийте https://your-domain/installer.php.' : 'Open https://your-domain/installer.php in your browser.'; ?></li>
+        <li><?php echo $uk ? 'Введіть дані нової БД — після імпорту installer.php і database.sql автоматично видаляться.' : 'Enter DB details — installer.php and database.sql auto-delete after restore.'; ?></li>
+      </ol>
+    </section>
+
+    <section class="tab-pane" id="uab-sync">
+      <p class="small text-muted"><?php echo $uk ? 'Синхронізація Local ↔ Hosting доступна у PRO редакції.' : 'Local ↔ Hosting delta sync is included in PRO.'; ?></p>
+      <div class="input-group mb-2" style="max-width:560px">
+        <span class="input-group-text">Sync Key</span>
+        <input id="uab-sync-key" class="form-control font-monospace" readonly value="<?php echo $esc($this->syncKey); ?>">
+        <button id="uab-regen-key" type="button" class="btn btn-outline-secondary"><?php echo $uk ? 'Оновити' : 'Regenerate'; ?></button>
+      </div>
+    </section>
+
+    <section class="tab-pane" id="uab-selftest">
+      <button type="button" id="uab-run-st" class="btn btn-success mb-3"><?php echo $esc($t('btn_selftest')); ?></button>
+      <div id="uab-st-out" class="d-grid gap-2"></div>
+    </section>
+
+    <section class="tab-pane" id="uab-pro">
+      <p><strong id="uab-pro-st"><?php echo $esc($this->isPro ? $t('pro_active') : $t('pro_free')); ?></strong></p>
+      <p class="small text-muted">Email: <code><?php echo $esc(PayBoxLicense::buyerEmail() ?: '-'); ?></code> · Domain: <code><?php echo $esc(PayBoxLicense::siteDomain()); ?></code><?php if ($this->proPrice !== ''): ?> · <?php echo $uk ? 'Ціна:' : 'Price:'; ?> <strong><?php echo $esc($this->proPrice); ?></strong><?php endif; ?></p>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <?php if ($this->checkoutUrl !== ''): ?>
+          <a class="btn btn-primary" href="<?php echo $esc($this->checkoutUrl); ?>" target="_blank" rel="noopener noreferrer"><?php echo $esc($t('btn_buy_freemius')); ?></a>
+        <?php endif; ?>
+        <?php if ($this->privatUrl !== ''): ?>
+          <a class="btn btn-outline-dark" href="<?php echo $esc($this->privatUrl); ?>" target="_blank" rel="noopener noreferrer"><?php echo $uk ? 'Оплатити через Приват Конверт' : 'Pay via Privat Konvert'; ?></a>
+        <?php endif; ?>
+        <button type="button" id="uab-check-lic" class="btn btn-outline-primary"><?php echo $esc($t('btn_verify_pay')); ?></button>
+        <button type="button" id="uab-check-upd" class="btn btn-outline-secondary"><?php echo $esc($t('btn_check_update')); ?></button>
+      </div>
+      <div id="uab-upd-info" class="small text-muted">v1.1.1 → v<?php echo $esc($this->updateInfo['latest'] ?? '1.1.1'); ?></div>
+    </section>
+  </div>
+</div>
+<script>
+(() => {
+  const btns = document.querySelectorAll('[data-uab-tab]');
+  const panes = document.querySelectorAll('.uab-tabs .tab-pane');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const sel = b.getAttribute('data-uab-tab');
+    btns.forEach((x) => x.classList.toggle('active', x === b));
+    panes.forEach((p) => p.classList.toggle('active', '#' + p.id === sel));
+  }));
+  const token = <?php echo json_encode($token); ?>;
+  const notice = document.getElementById('uab-notice');
+  function msg(s, err=false){ if(notice){ notice.textContent = s; notice.className = err ? 'small fw-semibold text-danger' : 'small fw-semibold text-success'; } }
+  async function api(task, data={}){
+    const body = new URLSearchParams(Object.assign({option:'com_uabackup', task:'display.'+task, [token]:'1'}, data));
+    const r = await fetch('index.php', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'}, body});
+    const raw = await r.text();
+    let j; try { j = JSON.parse(raw); } catch(e){ throw new Error('HTTP '+r.status+': '+raw.slice(0,140)); }
+    if (!r.ok || j.success === false) throw new Error(j.message || 'Error');
+    return j.data;
+  }
+  const i18n = <?php echo json_encode([
+    'init' => $uk ? 'Ініціалізація бекапу...' : 'Initializing backup...',
+    'db' => $uk ? 'Експорт бази даних' : 'Exporting database',
+    'scan' => $uk ? 'Сканування файлів сайту' : 'Scanning site files',
+    'zip' => $uk ? 'Пакування файлів у ZIP' : 'Archiving files into ZIP',
+    'finish' => $uk ? 'Перевірка та завершення архіву...' : 'Finalizing archive...',
+    'done' => $uk ? 'Бекап створено:' : 'Backup created:',
+    'cancelled' => $uk ? 'Створення бекапу зупинено, тимчасові файли очищено.' : 'Backup cancelled and temporary files removed.',
+    'stopping' => $uk ? 'Зупиняємо...' : 'Stopping...',
+    'tables' => $uk ? 'табл.' : 'tables',
+    'rows' => $uk ? 'рядків' : 'rows',
+    'files' => $uk ? 'файлів' : 'files',
+    'sec' => $uk ? 'с' : 's',
+    'download' => $t('btn_download'),
+    'del' => $t('btn_delete'),
+  ], JSON_UNESCAPED_UNICODE); ?>;
+  const createBtn = document.getElementById('uab-create-btn');
+  const cancelBtn = document.getElementById('uab-cancel-btn');
+  const progWrap = document.getElementById('uab-progress-wrap');
+  const progBar = document.getElementById('uab-progress-bar');
+  const progLabel = document.getElementById('uab-progress-label');
+  const progMeta = document.getElementById('uab-progress-meta');
+  let activeRunId = null;
+  let cancelRequested = false;
+
+  function setProgress(pct, label, meta, barClass){
+    const p = Math.max(0, Math.min(100, Math.round(pct)));
+    if (progWrap) progWrap.classList.remove('d-none');
+    if (progBar) {
+      progBar.style.width = p + '%';
+      progBar.setAttribute('aria-valuenow', String(p));
+      progBar.textContent = p + '%';
+      if (barClass) {
+        progBar.className = 'progress-bar fw-semibold ' + barClass;
+      }
+    }
+    if (progLabel) progLabel.textContent = label;
+    if (progMeta) progMeta.textContent = meta;
+  }
+
+  function bindDeleteBtn(btn){
+    btn.addEventListener('click', async () => {
+      try {
+        await api('deleteBackup', {name: btn.dataset.name});
+        const tr = btn.closest('tr');
+        if (tr) tr.remove();
+        const cnt = document.getElementById('uab-backup-count');
+        if (cnt) cnt.textContent = String(Math.max(0, parseInt(cnt.textContent || '0', 10) - 1));
+      } catch(e){ msg(e.message, true); }
+    });
+  }
+  document.querySelectorAll('.uab-del').forEach(bindDeleteBtn);
+
+  function prependBackupRow(d){
+    const tbody = document.getElementById('uab-backups-tbody');
+    if (!tbody) return;
+    const empty = document.getElementById('uab-empty-row');
+    if (empty) empty.remove();
+    const tr = document.createElement('tr');
+    const tdName = document.createElement('td');
+    const code = document.createElement('code');
+    code.textContent = d.name;
+    tdName.appendChild(code);
+    const tdDate = document.createElement('td');
+    tdDate.textContent = d.date || new Date().toISOString().slice(0, 19).replace('T', ' ');
+    const tdSize = document.createElement('td');
+    tdSize.textContent = ((d.size || 0) / 1048576).toFixed(2) + ' MB';
+    const tdAct = document.createElement('td');
+    tdAct.className = 'd-flex gap-2';
+    const dl = document.createElement('a');
+    dl.className = 'btn btn-sm btn-outline-primary';
+    dl.href = 'index.php?option=com_uabackup&task=display.download&name=' + encodeURIComponent(d.name) + '&' + encodeURIComponent(token) + '=1';
+    dl.textContent = i18n.download;
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'btn btn-sm btn-outline-danger uab-del';
+    del.dataset.name = d.name;
+    del.textContent = i18n.del;
+    bindDeleteBtn(del);
+    tdAct.appendChild(dl);
+    tdAct.appendChild(del);
+    tr.appendChild(tdName);
+    tr.appendChild(tdDate);
+    tr.appendChild(tdSize);
+    tr.appendChild(tdAct);
+    tbody.insertBefore(tr, tbody.firstChild);
+    const cnt = document.getElementById('uab-backup-count');
+    if (cnt) cnt.textContent = String(parseInt(cnt.textContent || '0', 10) + 1);
+  }
+
+  function formatStepInfo(s){
+    const elapsed = (s.elapsed_sec || 0) + i18n.sec;
+    if (s.phase === 'db') {
+      return {
+        label: i18n.db + ' (' + s.tables_done + '/' + s.tables_total + ' ' + i18n.tables + ')',
+        meta: s.rows_total + ' ' + i18n.rows + ' · ' + elapsed,
+      };
+    }
+    if (s.phase === 'scan') {
+      return {
+        label: i18n.scan + '...',
+        meta: s.files_total + ' ' + i18n.files + ' · ' + elapsed,
+      };
+    }
+    if (s.phase === 'zip') {
+      return {
+        label: i18n.zip + ' (' + s.files_done + '/' + s.files_total + ')',
+        meta: elapsed,
+      };
+    }
+    if (s.phase === 'finish') {
+      return { label: i18n.finish, meta: elapsed };
+    }
+    return { label: i18n.init, meta: elapsed };
+  }
+
+  cancelBtn?.addEventListener('click', () => {
+    if (!activeRunId) return;
+    cancelRequested = true;
+    cancelBtn.disabled = true;
+    setProgress(parseInt(progBar?.getAttribute('aria-valuenow') || '0', 10), i18n.stopping, '', 'progress-bar-striped progress-bar-animated bg-warning text-dark');
+  });
+
+  createBtn?.addEventListener('click', async () => {
+    if (activeRunId) return;
+    cancelRequested = false;
+    createBtn.disabled = true;
+    if (cancelBtn) { cancelBtn.disabled = false; cancelBtn.classList.remove('d-none'); }
+    msg('');
+    setProgress(2, i18n.init, '0' + i18n.sec, 'progress-bar-striped progress-bar-animated bg-primary');
+
+    try {
+      let step = await api('backupStart');
+      activeRunId = step.run_id;
+      const info0 = formatStepInfo(step);
+      setProgress(step.percent || 2, info0.label, info0.meta, 'progress-bar-striped progress-bar-animated bg-primary');
+
+      while (step.phase !== 'done') {
+        if (cancelRequested) {
+          await api('backupCancel', { run_id: activeRunId });
+          setProgress(0, i18n.cancelled, '', 'bg-secondary');
+          msg(i18n.cancelled, false);
+          return;
+        }
+        step = await api('backupStep', { run_id: activeRunId });
+        if (step.phase === 'done') {
+          break;
+        }
+        const info = formatStepInfo(step);
+        setProgress(step.percent || 0, info.label, info.meta, 'progress-bar-striped progress-bar-animated bg-primary');
+      }
+
+      const mb = ((step.size || 0) / 1048576).toFixed(2) + ' MB';
+      setProgress(
+        100,
+        i18n.done + ' ' + step.name,
+        mb + ' · ' + (step.files || 0) + ' ' + i18n.files + ' · ' + (step.tables || 0) + ' ' + i18n.tables + ' · ' + (step.elapsed_sec || 0) + i18n.sec,
+        'bg-success'
+      );
+      msg(i18n.done + ' ' + step.name);
+      prependBackupRow(step);
+    } catch(e) {
+      const errMsg = e && e.message ? e.message : 'Backup failed';
+      setProgress(parseInt(progBar?.getAttribute('aria-valuenow') || '0', 10), errMsg, '', 'bg-danger');
+      msg(errMsg, true);
+      if (activeRunId) {
+        try { await api('backupCancel', { run_id: activeRunId }); } catch(_) {}
+      }
+    } finally {
+      activeRunId = null;
+      cancelRequested = false;
+      createBtn.disabled = false;
+      if (cancelBtn) { cancelBtn.classList.add('d-none'); cancelBtn.disabled = false; }
+    }
+  });
+  document.getElementById('uab-run-st')?.addEventListener('click', async () => {
+    try {
+      const r = await api('runSelfTest');
+      const out = document.getElementById('uab-st-out');
+      out.textContent = '';
+      (r.steps || []).forEach((s) => {
+        const div = document.createElement('div');
+        div.className = 'p-2 rounded border ' + (s.ok ? 'bg-success-subtle border-success-subtle' : 'bg-danger-subtle border-danger-subtle');
+        div.textContent = (s.ok ? '✓ ' : '✕ ') + s.label + ' — ' + s.detail + ' (' + s.duration_ms + ' ms)';
+        out.appendChild(div);
+      });
+      msg('Self-Test: ' + r.passed_count + ' / ' + r.total_count);
+    } catch(e){ msg(e.message, true); }
+  });
+  document.getElementById('uab-regen-key')?.addEventListener('click', async () => {
+    try { const r = await api('regenSyncKey'); document.getElementById('uab-sync-key').value = r.key; msg('Sync key updated'); } catch(e){ msg(e.message, true); }
+  });
+  document.getElementById('uab-check-lic')?.addEventListener('click', async () => {
+    try { const r = await api('checkLicense'); msg(r.license.valid ? 'PRO Active' : 'Free Edition'); } catch(e){ msg(e.message, true); }
+  });
+  document.getElementById('uab-check-upd')?.addEventListener('click', async () => {
+    try { const r = await api('checkUpdate'); document.getElementById('uab-upd-info').textContent = 'v1.1.1 → v' + r.latest; msg('GitHub checked'); } catch(e){ msg(e.message, true); }
+  });
+})();
+</script>
