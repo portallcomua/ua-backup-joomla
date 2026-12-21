@@ -1,10 +1,10 @@
 {
   "version": "1.1.1",
   "name": "UA Backup PRO",
-  "slug": "ua-backup",
+  "slug": "ua-backup-joomla",
   "cms": "joomla",
   "author": "UAServer",
-  "homepage": "https://uaserver.pp.ua/",
+  "homepage": "https://uaserver.pp.ua/ua-backup-joomla/",
   "requires_joomla": "4.4",
   "requires_php": "8.1",
   "changelog": "Chunked multi-step backup with live progress and Stop button, Apache 2.4-safe protection, streaming downloads, standalone restore wizard, strict uk/en auto-language, GitHub updates and UA Project Manager / Pay Box PRO.",
