@@ -1,5 +1,5 @@
 {
-  "version": "1.1.1",
+  "version": "1.1.2",
   "name": "UA Backup PRO",
   "slug": "ua-backup-joomla",
   "cms": "joomla",
@@ -7,6 +7,6 @@
   "homepage": "https://uaserver.pp.ua/ua-backup-joomla/",
   "requires_joomla": "4.4",
   "requires_php": "8.1",
-  "changelog": "Chunked multi-step backup with live progress and Stop button, Apache 2.4-safe protection, streaming downloads, standalone restore wizard, strict uk/en auto-language, GitHub updates and UA Project Manager / Pay Box PRO.",
-  "package": "https://github.com/portallcomua/ua-backup-joomla/releases/latest/download/com_uabackup-1.1.1.zip"
+  "changelog": "Release 1.1.2: synchronize the Joomla component manifest, version endpoint, update feed and installable archive name.",
+  "package": "https://github.com/portallcomua/ua-backup-joomla/releases/latest/download/com_uabackup-1.1.2.zip"
 }
