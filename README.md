@@ -1,10 +1,11 @@
 # UA Backup PRO for Joomla
 
-**Current version: 1.1.8**
+**Current version: 1.1.9**
 
 Full Joomla site backup and restore component with a separate PRO sync capability.
 
 ## Features
+- Installer script is generated only as a string; no installer code executes while Joomla autoloads the BackupEngine model.
 - Full website files and database backup in one ZIP archive.
 - Multi-step backup with live progress and Stop button.
 - Responsive administration dashboard styled consistently with the WordPress UA Backup plugin.
