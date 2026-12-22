@@ -60,44 +60,34 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
 
   <div class="row g-3 mb-4">
     <div class="col-md-6">
-      <div class="card h-100 border-secondary">
-        <div class="card-header fw-bold"><?php echo $uk ? 'Free — безкоштовно' : 'Free — free'; ?></div>
-        <div class="card-body">
-          <ul class="mb-0">
-            <li><?php echo $uk ? 'Повний бекап файлів сайту та бази даних в одному ZIP.' : 'Full website files and database backup in one ZIP.'; ?></li>
-            <li><?php echo $uk ? 'Завантаження та видалення архівів.' : 'Download and delete backup archives.'; ?></li>
-            <li><?php echo $uk ? 'Відновлення сайту через installer.php.' : 'Restore a site using installer.php.'; ?></li>
-            <li><?php echo $uk ? 'Перевірка працездатності (Self-Test).' : 'System diagnostics (Self-Test).'; ?></li>
-          </ul>
-          <div class="mt-3"><span class="badge bg-secondary"><?php echo $uk ? 'Активний тариф' : 'Current plan'; ?></span></div>
+      <div class="card h-100 text-center">
+        <div class="card-body p-4">
+          <div style="font-size:42px" aria-hidden="true">🗄️</div>
+          <h2 class="h4 mt-2"><?php echo $uk ? 'Створити резервну копію' : 'Create backup'; ?></h2>
+          <p class="text-muted"><?php echo $uk ? 'Повна копія файлів Joomla та бази даних в одному ZIP-архіві.' : 'Full Joomla files and database backup in one ZIP archive.'; ?></p>
+          <div class="d-flex justify-content-center flex-wrap gap-2">
+            <button type="button" id="uab-create-btn" class="btn btn-primary btn-lg"><?php echo $esc($t('btn_create')); ?></button>
+            <button type="button" id="uab-cancel-btn" class="btn btn-outline-danger d-none"><?php echo $uk ? 'Зупинити' : 'Stop'; ?></button>
+          </div>
+          <div id="uab-progress-wrap" class="border rounded bg-light p-3 mt-3 d-none text-start">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small mb-2">
+              <strong id="uab-progress-label"><?php echo $uk ? 'Підготовка...' : 'Preparing...'; ?></strong>
+              <span id="uab-progress-meta" class="text-muted font-monospace">0%</span>
+            </div>
+            <div class="progress" style="height:22px">
+              <div id="uab-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary fw-semibold" role="progressbar" style="width:0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
     <div class="col-md-6">
-      <div class="card h-100 border-primary">
-        <div class="card-header fw-bold text-primary">UA Backup PRO<?php if ($this->proPrice !== ''): ?> · <?php echo $esc($this->proPrice); ?><?php endif; ?></div>
-        <div class="card-body">
-          <p class="small"><?php echo $uk ? 'Усі можливості Free, а також:' : 'Everything in Free, plus:'; ?></p>
-          <ul>
-            <li><?php echo $uk ? 'Синхронізація Local ↔ Hosting.' : 'Local ↔ Hosting synchronization.'; ?></li>
-            <li><?php echo $uk ? 'Передавання змін між локальним сайтом і хостингом через Sync Key.' : 'Transfer changes between local and hosted sites using a Sync Key.'; ?></li>
-            <li><?php echo $uk ? 'Активація PRO після підтвердження оплати через Pay Box.' : 'PRO activation after payment is confirmed by Pay Box.'; ?></li>
-          </ul>
-          <?php if ($this->isPro): ?>
-            <span class="badge bg-success"><?php echo $uk ? 'PRO активовано' : 'PRO activated'; ?></span>
-          <?php else: ?>
-            <div class="d-flex flex-wrap gap-2">
-              <?php if ($this->checkoutUrl !== ''): ?>
-                <a class="btn btn-primary btn-sm" href="<?php echo $esc($this->checkoutUrl); ?>" target="_blank" rel="noopener noreferrer"><?php echo $esc($t('btn_buy_freemius')); ?></a>
-              <?php endif; ?>
-              <?php if ($this->privatUrl !== ''): ?>
-                <a class="btn btn-outline-primary btn-sm" href="<?php echo $esc($this->privatUrl); ?>" target="_blank" rel="noopener noreferrer"><?php echo $uk ? 'Оплатити через Приват Конверт' : 'Pay via Privat Konvert'; ?></a>
-              <?php endif; ?>
-              <?php if ($this->checkoutUrl === '' && $this->privatUrl === ''): ?>
-                <span class="small text-muted"><?php echo $uk ? 'Оплата PRO буде доступна після налаштування пропозиції в Pay Box.' : 'PRO checkout will appear after the offer is configured in Pay Box.'; ?></span>
-              <?php endif; ?>
-            </div>
-          <?php endif; ?>
+      <div class="card h-100 text-center">
+        <div class="card-body p-4">
+          <div style="font-size:42px" aria-hidden="true">🚀</div>
+          <h2 class="h4 mt-2"><?php echo $uk ? 'Відновити сайт' : 'Restore website'; ?></h2>
+          <p class="text-muted"><?php echo $uk ? 'Розгорніть архів на новому хостингу або локальному сервері. Майстер налаштує підключення до нової бази даних.' : 'Deploy an archive on a new host or local server. The wizard configures the destination database connection.'; ?></p>
+          <button type="button" class="btn btn-outline-primary btn-lg" data-uab-tab="#uab-restore"><?php echo $uk ? 'Інструкція відновлення' : 'Restore instructions'; ?></button>
         </div>
       </div>
     </div>
@@ -113,19 +103,6 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
 
   <div class="tab-content border border-top-0 bg-white p-3">
     <section class="tab-pane active" id="uab-backups">
-      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-        <button type="button" id="uab-create-btn" class="btn btn-primary"><?php echo $esc($t('btn_create')); ?></button>
-        <button type="button" id="uab-cancel-btn" class="btn btn-outline-danger d-none"><?php echo $uk ? 'Зупинити' : 'Stop'; ?></button>
-      </div>
-      <div id="uab-progress-wrap" class="border rounded bg-light p-3 mb-3 d-none">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small mb-2">
-          <strong id="uab-progress-label"><?php echo $uk ? 'Підготовка...' : 'Preparing...'; ?></strong>
-          <span id="uab-progress-meta" class="text-muted font-monospace">0%</span>
-        </div>
-        <div class="progress" style="height: 22px;">
-          <div id="uab-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary fw-semibold" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
-        </div>
-      </div>
       <table class="table table-sm table-striped">
         <thead><tr><th><?php echo $uk ? 'Архів' : 'Archive'; ?></th><th><?php echo $uk ? 'Дата (UTC)' : 'Date (UTC)'; ?></th><th><?php echo $uk ? 'Розмір' : 'Size'; ?></th><th><?php echo $uk ? 'Дії' : 'Actions'; ?></th></tr></thead>
         <tbody id="uab-backups-tbody">
