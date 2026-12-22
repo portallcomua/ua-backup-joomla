@@ -53,6 +53,9 @@ final class HtmlView extends BaseView
     {
         $this->backups = BackupEngine::listBackups();
         $this->updateInfo = Updater::check(false);
+        // Refresh the cached Pay Box entitlement on the first dashboard visit too,
+        // so a completed Freemius payment is reflected without requiring a manual click.
+        PayBoxLicense::status(false);
         $this->isPro = PayBoxLicense::isPro();
         $this->checkoutUrl = PayBoxLicense::checkoutUrl();
         $this->privatUrl = PayBoxLicense::privatUrl();
