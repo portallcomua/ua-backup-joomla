@@ -45,7 +45,7 @@ final class I18n
             'btn_check_update' => ['uk' => 'Перевірити оновлення', 'en' => 'Check Updates'],
             'btn_buy_freemius' => ['uk' => 'Придбати PRO (Freemius)', 'en' => 'Buy PRO (Freemius)'],
             'pro_active' => ['uk' => 'PRO ліцензія активна для цього домену', 'en' => 'PRO license active for this domain'],
-            'pro_free' => ['uk' => 'Активна редакція Free (повний бекап і відновлення без обмежень)', 'en' => 'Running Free edition (full backup & restore unlocked)'],
+            'pro_free' => ['uk' => 'Активна редакція Free: до 5 збережених резервних копій. Видаляйте старі копії, щоб звільнити місце, або перейдіть на PRO для необмеженої кількості.', 'en' => 'Free edition: up to 5 stored backups. Delete older archives to free a slot, or upgrade to PRO for unlimited backups.'],
             'lang_badge' => ['uk' => 'Мова: Українська (авто)', 'en' => 'Language: English (auto for non-Ukrainian locales)'],
         ];
         $lang = self::lang();
