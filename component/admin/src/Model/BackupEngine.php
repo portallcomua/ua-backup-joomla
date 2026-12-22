@@ -185,6 +185,11 @@ final class BackupEngine
      */
     public static function startBackup(): array
     {
+        // Free edition includes up to five stored archives. Never delete user backups automatically.
+        if (!PayBoxLicense::isPro() && count(self::listBackups()) >= 5) {
+            throw new \RuntimeException('Free edition allows up to 5 backups. Delete an existing backup or activate PRO for unlimited backups.');
+        }
+
         if (!class_exists('ZipArchive')) {
             throw new \RuntimeException('PHP ZipArchive extension is required.');
         }
