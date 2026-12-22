@@ -1,3 +1,3 @@
-# UA Backup PRO for Joomla 1.1.1
+# UA Backup for Joomla 1.1.7
 
-Imported the complete installable component from the verified release archive. Existing chunked backup, streaming download, restore, bilingual UI, GitHub updater and Pay Box PRO sync gating are preserved.
+Displays the Free and PRO plan conditions in the component dashboard in Ukrainian and English. The Free plan lists full ZIP backups, downloads/deletion, restore and self-test; PRO adds Local ↔ Hosting synchronization. Shows the configured Pay Box price and payment buttons when available. Preserves the GitHub/Joomla updater and existing backup functionality.
