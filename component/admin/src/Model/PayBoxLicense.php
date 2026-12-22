@@ -16,7 +16,13 @@ final class PayBoxLicense
 
     public static function buyerEmail(): string
     {
-        $cfg = Factory::getApplication()->getConfig();
+        $app = Factory::getApplication();
+        $identity = $app->getIdentity();
+        $userEmail = trim((string) ($identity->email ?? ''));
+        if (filter_var($userEmail, FILTER_VALIDATE_EMAIL)) {
+            return strtolower($userEmail);
+        }
+        $cfg = $app->getConfig();
         $email = trim((string) $cfg->get('mailfrom', ''));
         return filter_var($email, FILTER_VALIDATE_EMAIL) ? strtolower($email) : '';
     }
