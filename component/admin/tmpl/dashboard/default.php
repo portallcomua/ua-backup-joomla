@@ -22,7 +22,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
 <div class="container-fluid py-2 uab-tabs">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
-      <h1 class="h3 mb-0"><?php echo $esc($t('title')); ?> <small class="text-muted fs-6">1.1.3</small>
+      <h1 class="h3 mb-0"><?php echo $esc($t('title')); ?> <small class="text-muted fs-6">1.1.7</small>
         <span class="badge <?php echo $this->isPro ? 'bg-success' : 'bg-secondary'; ?> ms-2"><?php echo $this->isPro ? 'PRO' : 'Free'; ?></span>
       </h1>
       <div class="small text-muted"><?php echo $esc($t('subtitle')); ?> · <?php echo $esc($t('lang_badge')); ?></div>
@@ -37,23 +37,50 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
     </div>
   <?php endif; ?>
 
-  <?php if (!$this->isPro && ($this->checkoutUrl !== '' || $this->privatUrl !== '')): ?>
-    <div class="alert alert-primary d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <div>
-        <strong><?php echo $uk ? 'Доступна PRO-версія UA Backup' : 'UA Backup PRO is available'; ?></strong>
-        <?php if ($this->proPrice !== ''): ?> · <span class="fw-semibold"><?php echo $esc($this->proPrice); ?></span><?php endif; ?>
-        <div class="small"><?php echo $uk ? 'Синхронізація Local ↔ Hosting та автоматична активація за email після оплати.' : 'Local ↔ Hosting sync with automatic email-based activation after payment.'; ?></div>
-      </div>
-      <div class="d-flex flex-wrap gap-2">
-        <?php if ($this->checkoutUrl !== ''): ?>
-          <a class="btn btn-sm btn-primary" href="<?php echo $esc($this->checkoutUrl); ?>" target="_blank" rel="noopener noreferrer"><?php echo $esc($t('btn_buy_freemius')); ?></a>
-        <?php endif; ?>
-        <?php if ($this->privatUrl !== ''): ?>
-          <a class="btn btn-sm btn-outline-primary" href="<?php echo $esc($this->privatUrl); ?>" target="_blank" rel="noopener noreferrer"><?php echo $uk ? 'Приват Конверт' : 'Privat Konvert'; ?></a>
-        <?php endif; ?>
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="card h-100 border-secondary">
+        <div class="card-header fw-bold"><?php echo $uk ? 'Free — безкоштовно' : 'Free — free'; ?></div>
+        <div class="card-body">
+          <ul class="mb-0">
+            <li><?php echo $uk ? 'Повний бекап файлів сайту та бази даних в одному ZIP.' : 'Full website files and database backup in one ZIP.'; ?></li>
+            <li><?php echo $uk ? 'Завантаження та видалення архівів.' : 'Download and delete backup archives.'; ?></li>
+            <li><?php echo $uk ? 'Відновлення сайту через installer.php.' : 'Restore a site using installer.php.'; ?></li>
+            <li><?php echo $uk ? 'Перевірка працездатності (Self-Test).' : 'System diagnostics (Self-Test).'; ?></li>
+          </ul>
+          <div class="mt-3"><span class="badge bg-secondary"><?php echo $uk ? 'Активний тариф' : 'Current plan'; ?></span></div>
+        </div>
       </div>
     </div>
-  <?php endif; ?>
+    <div class="col-md-6">
+      <div class="card h-100 border-primary">
+        <div class="card-header fw-bold text-primary">UA Backup PRO<?php if ($this->proPrice !== ''): ?> · <?php echo $esc($this->proPrice); ?><?php endif; ?></div>
+        <div class="card-body">
+          <p class="small"><?php echo $uk ? 'Усі можливості Free, а також:' : 'Everything in Free, plus:'; ?></p>
+          <ul>
+            <li><?php echo $uk ? 'Синхронізація Local ↔ Hosting.' : 'Local ↔ Hosting synchronization.'; ?></li>
+            <li><?php echo $uk ? 'Передавання змін між локальним сайтом і хостингом через Sync Key.' : 'Transfer changes between local and hosted sites using a Sync Key.'; ?></li>
+            <li><?php echo $uk ? 'Активація PRO після підтвердження оплати через Pay Box.' : 'PRO activation after payment is confirmed by Pay Box.'; ?></li>
+          </ul>
+          <?php if ($this->isPro): ?>
+            <span class="badge bg-success"><?php echo $uk ? 'PRO активовано' : 'PRO activated'; ?></span>
+          <?php else: ?>
+            <div class="d-flex flex-wrap gap-2">
+              <?php if ($this->checkoutUrl !== ''): ?>
+                <a class="btn btn-primary btn-sm" href="<?php echo $esc($this->checkoutUrl); ?>" target="_blank" rel="noopener noreferrer"><?php echo $esc($t('btn_buy_freemius')); ?></a>
+              <?php endif; ?>
+              <?php if ($this->privatUrl !== ''): ?>
+                <a class="btn btn-outline-primary btn-sm" href="<?php echo $esc($this->privatUrl); ?>" target="_blank" rel="noopener noreferrer"><?php echo $uk ? 'Оплатити через Приват Конверт' : 'Pay via Privat Konvert'; ?></a>
+              <?php endif; ?>
+              <?php if ($this->checkoutUrl === '' && $this->privatUrl === ''): ?>
+                <span class="small text-muted"><?php echo $uk ? 'Оплата PRO буде доступна після налаштування пропозиції в Pay Box.' : 'PRO checkout will appear after the offer is configured in Pay Box.'; ?></span>
+              <?php endif; ?>
+            </div>
+          <?php endif; ?>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <ul class="nav nav-tabs" role="tablist">
     <li class="nav-item"><button class="nav-link active" data-uab-tab="#uab-backups" type="button" id="uab-tab-backups-btn"><?php echo $esc($t('tab_backups')); ?> (<span id="uab-backup-count"><?php echo count($this->backups); ?></span>)</button></li>
@@ -135,7 +162,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
         <button type="button" id="uab-check-lic" class="btn btn-outline-primary"><?php echo $esc($t('btn_verify_pay')); ?></button>
         <button type="button" id="uab-check-upd" class="btn btn-outline-secondary"><?php echo $esc($t('btn_check_update')); ?></button>
       </div>
-      <div id="uab-upd-info" class="small text-muted">v1.1.3 → v<?php echo $esc($this->updateInfo['latest'] ?? '1.1.3'); ?></div>
+      <div id="uab-upd-info" class="small text-muted">v1.1.7 → v<?php echo $esc($this->updateInfo['latest'] ?? '1.1.7'); ?></div>
     </section>
   </div>
 </div>
@@ -355,7 +382,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
     try { const r = await api('checkLicense'); msg(r.license.valid ? 'PRO Active' : 'Free Edition'); } catch(e){ msg(e.message, true); }
   });
   document.getElementById('uab-check-upd')?.addEventListener('click', async () => {
-    try { const r = await api('checkUpdate'); document.getElementById('uab-upd-info').textContent = 'v1.1.3 → v' + r.latest; msg('GitHub checked'); } catch(e){ msg(e.message, true); }
+    try { const r = await api('checkUpdate'); document.getElementById('uab-upd-info').textContent = 'v1.1.7 → v' + r.latest; msg('GitHub checked'); } catch(e){ msg(e.message, true); }
   });
 })();
 </script>
