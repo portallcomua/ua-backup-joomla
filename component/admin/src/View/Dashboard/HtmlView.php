@@ -11,6 +11,7 @@ use Joomla\CMS\Filter\InputFilter;
 use UAServer\Component\UABackup\Administrator\Model\BackupEngine;
 use UAServer\Component\UABackup\Administrator\Model\PayBoxLicense;
 use UAServer\Component\UABackup\Administrator\Model\SyncModel;
+use UAServer\Component\UABackup\Administrator\Model\Storage;
 use UAServer\Component\UABackup\Administrator\Model\Updater;
 
 final class HtmlView extends BaseView
