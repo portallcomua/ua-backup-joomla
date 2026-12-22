@@ -43,7 +43,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
 <div class="container-fluid py-2 uab-tabs">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
-      <h1 class="h3 mb-0"><?php echo $esc($t('title')); ?> <small class="text-muted fs-6">1.1.8</small>
+      <h1 class="h3 mb-0"><?php echo $esc($t('title')); ?> <small class="text-muted fs-6">1.2.0</small>
         <span class="badge <?php echo $this->isPro ? 'bg-success' : 'bg-secondary'; ?> ms-2"><?php echo $this->isPro ? 'PRO' : 'Free'; ?></span>
       </h1>
       <div class="small text-muted"><?php echo $esc($t('subtitle')); ?> · <?php echo $esc($t('lang_badge')); ?></div>
@@ -65,8 +65,13 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
           <div style="font-size:42px" aria-hidden="true">🗄️</div>
           <h2 class="h4 mt-2"><?php echo $uk ? 'Створити резервну копію' : 'Create backup'; ?></h2>
           <p class="text-muted"><?php echo $uk ? 'Повна копія файлів Joomla та бази даних в одному ZIP-архіві.' : 'Full Joomla files and database backup in one ZIP archive.'; ?></p>
+          <div id="uab-limit-info" class="small mb-3 <?php echo (!$this->isPro && count($this->backups) >= 5) ? 'text-danger fw-bold' : 'text-muted'; ?>">
+            <?php echo $this->isPro
+              ? ($uk ? 'PRO: необмежена кількість резервних копій' : 'PRO: unlimited backups')
+              : ($uk ? 'Free: збережено ' . count($this->backups) . ' із 5 копій' : 'Free: ' . count($this->backups) . ' of 5 backups used'); ?>
+          </div>
           <div class="d-flex justify-content-center flex-wrap gap-2">
-            <button type="button" id="uab-create-btn" class="btn btn-primary btn-lg"><?php echo $esc($t('btn_create')); ?></button>
+            <button type="button" id="uab-create-btn" class="btn btn-primary btn-lg" <?php echo (!$this->isPro && count($this->backups) >= 5) ? 'disabled' : ''; ?>><?php echo $esc($t('btn_create')); ?></button>
             <button type="button" id="uab-cancel-btn" class="btn btn-outline-danger d-none"><?php echo $uk ? 'Зупинити' : 'Stop'; ?></button>
           </div>
           <div id="uab-progress-wrap" class="border rounded bg-light p-3 mt-3 d-none text-start">
@@ -148,6 +153,26 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
     </section>
 
     <section class="tab-pane" id="uab-pro">
+      <div class="row g-3 mb-3">
+        <div class="col-md-6"><div class="border rounded p-3 h-100">
+          <h3 class="h5">Free</h3>
+          <ul class="mb-0">
+            <li><?php echo $uk ? 'Повний бекап файлів Joomla та бази даних у ZIP.' : 'Full Joomla files and database ZIP backup.'; ?></li>
+            <li><?php echo $uk ? 'До 5 збережених резервних копій одночасно.' : 'Up to 5 stored backups at a time.'; ?></li>
+            <li><?php echo $uk ? 'Завантаження та видалення архівів.' : 'Download and delete archives.'; ?></li>
+            <li><?php echo $uk ? 'Майстер відновлення / перенесення сайту.' : 'Website restore / migration wizard.'; ?></li>
+            <li><?php echo $uk ? 'Самотест резервного копіювання.' : 'Backup self-test.'; ?></li>
+          </ul>
+        </div></div>
+        <div class="col-md-6"><div class="border rounded p-3 h-100">
+          <h3 class="h5">PRO</h3>
+          <ul class="mb-0">
+            <li><?php echo $uk ? 'Усе, що входить у Free.' : 'Everything included in Free.'; ?></li>
+            <li><?php echo $uk ? 'Необмежена кількість збережених резервних копій.' : 'Unlimited stored backups.'; ?></li>
+            <li><?php echo $uk ? 'Синхронізація Local ↔ Hosting.' : 'Local ↔ Hosting synchronization.'; ?></li>
+          </ul>
+        </div></div>
+      </div>
       <p><strong id="uab-pro-st"><?php echo $esc($this->isPro ? $t('pro_active') : $t('pro_free')); ?></strong></p>
       <p class="small text-muted">Email: <code><?php echo $esc(PayBoxLicense::buyerEmail() ?: '-'); ?></code> · Domain: <code><?php echo $esc(PayBoxLicense::siteDomain()); ?></code><?php if ($this->proPrice !== ''): ?> · <?php echo $uk ? 'Ціна:' : 'Price:'; ?> <strong><?php echo $esc($this->proPrice); ?></strong><?php endif; ?></p>
       <div class="d-flex flex-wrap gap-2 mb-3">
@@ -160,7 +185,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
         <button type="button" id="uab-check-lic" class="btn btn-outline-primary"><?php echo $esc($t('btn_verify_pay')); ?></button>
         <button type="button" id="uab-check-upd" class="btn btn-outline-secondary"><?php echo $esc($t('btn_check_update')); ?></button>
       </div>
-      <div id="uab-upd-info" class="small text-muted">v1.1.8 → v<?php echo $esc($this->updateInfo['latest'] ?? '1.1.8'); ?></div>
+      <div id="uab-upd-info" class="small text-muted">v1.2.0 → v<?php echo $esc($this->updateInfo['latest'] ?? '1.2.0'); ?></div>
     </section>
   </div>
 </div>
@@ -208,6 +233,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
   const progMeta = document.getElementById('uab-progress-meta');
   let activeRunId = null;
   let cancelRequested = false;
+  refreshBackupLimitState();
 
   function setProgress(pct, label, meta, barClass){
     const p = Math.max(0, Math.min(100, Math.round(pct)));
@@ -224,6 +250,21 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
     if (progMeta) progMeta.textContent = meta;
   }
 
+  const isPro = <?php echo $this->isPro ? 'true' : 'false'; ?>;
+  const freeLimit = 5;
+  function refreshBackupLimitState(){
+    const count = parseInt(document.getElementById('uab-backup-count')?.textContent || '0', 10);
+    const info = document.getElementById('uab-limit-info');
+    if (info) {
+      info.textContent = isPro
+        ? <?php echo json_encode($uk ? 'PRO: необмежена кількість резервних копій' : 'PRO: unlimited backups'); ?>
+        : <?php echo json_encode($uk ? 'Free: збережено ' : 'Free: '); ?> + count + <?php echo json_encode($uk ? ' із 5 копій' : ' of 5 backups used'); ?>;
+      info.classList.toggle('text-danger', !isPro && count >= freeLimit);
+      info.classList.toggle('fw-bold', !isPro && count >= freeLimit);
+    }
+    if (createBtn && !activeRunId) createBtn.disabled = !isPro && count >= freeLimit;
+  }
+
   function bindDeleteBtn(btn){
     btn.addEventListener('click', async () => {
       try {
@@ -232,6 +273,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
         if (tr) tr.remove();
         const cnt = document.getElementById('uab-backup-count');
         if (cnt) cnt.textContent = String(Math.max(0, parseInt(cnt.textContent || '0', 10) - 1));
+        refreshBackupLimitState();
       } catch(e){ msg(e.message, true); }
     });
   }
@@ -272,6 +314,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
     tbody.insertBefore(tr, tbody.firstChild);
     const cnt = document.getElementById('uab-backup-count');
     if (cnt) cnt.textContent = String(parseInt(cnt.textContent || '0', 10) + 1);
+    refreshBackupLimitState();
   }
 
   function formatStepInfo(s){
@@ -380,7 +423,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
     try { const r = await api('checkLicense'); msg(r.license.valid ? 'PRO Active' : 'Free Edition'); } catch(e){ msg(e.message, true); }
   });
   document.getElementById('uab-check-upd')?.addEventListener('click', async () => {
-    try { const r = await api('checkUpdate'); document.getElementById('uab-upd-info').textContent = 'v1.1.8 → v' + r.latest; msg('GitHub checked'); } catch(e){ msg(e.message, true); }
+    try { const r = await api('checkUpdate'); document.getElementById('uab-upd-info').textContent = 'v1.2.0 → v' + r.latest; msg('GitHub checked'); } catch(e){ msg(e.message, true); }
   });
 })();
 </script>
