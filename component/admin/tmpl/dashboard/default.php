@@ -233,7 +233,6 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
   const progMeta = document.getElementById('uab-progress-meta');
   let activeRunId = null;
   let cancelRequested = false;
-  refreshBackupLimitState();
 
   function setProgress(pct, label, meta, barClass){
     const p = Math.max(0, Math.min(100, Math.round(pct)));
@@ -264,6 +263,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
     }
     if (createBtn && !activeRunId) createBtn.disabled = !isPro && count >= freeLimit;
   }
+  refreshBackupLimitState();
 
   function bindDeleteBtn(btn){
     btn.addEventListener('click', async () => {
