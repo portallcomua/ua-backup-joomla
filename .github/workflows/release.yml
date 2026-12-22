@@ -21,6 +21,7 @@ jobs:
           set -euo pipefail
           find component -name '*.php' -print0 | xargs -0 -r -n1 php -l
           php -r '$x=simplexml_load_file("component/uabackup.xml"); if (!$x) exit(1);'
+          if grep -n '^\$done = false;' component/admin/src/Model/BackupEngine.php; then echo 'Unexpected installer code outside BackupEngine class'; exit 1; fi
           VERSION="$(sed -n -E 's#.*<version>([^<]+)</version>.*#\1#p' component/uabackup.xml | head -1)"
           test -n "$VERSION"
           grep -q "<version>$VERSION</version>" update-manifest.xml
