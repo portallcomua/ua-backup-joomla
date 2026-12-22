@@ -1,4 +1,8 @@
-# UA Backup for Joomla 1.1.8
+# UA Backup for Joomla 1.1.9
+
+## 1.1.9
+- Fixed the fatal `Call to undefined function ...uab_h()` error by removing a duplicated restore-installer block that had been left after the BackupEngine class and executed during Joomla class loading.
+- Added a CI regression guard that rejects this stray executable installer block.
 
 ## 1.1.8
 - Redesigned the Joomla administrator dashboard styling to align with the WordPress UA Backup plugin.
