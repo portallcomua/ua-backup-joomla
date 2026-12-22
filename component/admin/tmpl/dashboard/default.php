@@ -15,14 +15,35 @@ $token = Session::getFormToken();
 $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 ?>
 <style>
+  .uab-tabs { max-width: 1180px; color: #1d2327; }
   .uab-tabs .tab-pane { display: none; }
   .uab-tabs .tab-pane.active { display: block; }
-  .uab-tabs .nav-link { cursor: pointer; }
+  .uab-tabs .nav-link { cursor: pointer; font-weight: 600; color: #2271b1; }
+  .uab-tabs .nav-tabs { border-bottom: 1px solid #c3c4c7; gap: 4px; }
+  .uab-tabs .nav-tabs .nav-link { border-radius: 6px 6px 0 0; padding: 10px 15px; }
+  .uab-tabs .nav-tabs .nav-link.active { color: #1d2327; background: #fff; border-color: #c3c4c7 #c3c4c7 #fff; }
+  .uab-tabs .tab-content { border-color: #c3c4c7 !important; border-radius: 0 0 10px 10px; }
+  .uab-tabs .card { border: 1px solid #dcdcde; border-radius: 12px; box-shadow: 0 1px 2px #0000000a; overflow: hidden; }
+  .uab-tabs .card-header { padding: 13px 18px; background: #fff; border-bottom: 1px solid #dcdcde; }
+  .uab-tabs .card-body { padding: 20px; }
+  .uab-tabs .btn { border-radius: 6px; font-weight: 600; }
+  .uab-tabs .btn-primary { background: #2271b1; border-color: #2271b1; }
+  .uab-tabs .btn-primary:hover { background: #135e96; border-color: #135e96; }
+  .uab-tabs .table { --bs-table-striped-bg: #f6f7f7; }
+  .uab-tabs .table th { color: #50575e; font-weight: 600; }
+  .uab-tabs .progress { border-radius: 20px; overflow: hidden; }
+  .uab-tabs .alert { border-radius: 8px; }
+  @media (max-width: 700px) {
+    .uab-tabs .nav-tabs { flex-wrap: nowrap; overflow-x: auto; }
+    .uab-tabs .nav-tabs .nav-link { white-space: nowrap; }
+    .uab-tabs .table { min-width: 620px; }
+    .uab-tabs .tab-content { overflow-x: auto; }
+  }
 </style>
 <div class="container-fluid py-2 uab-tabs">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
-      <h1 class="h3 mb-0"><?php echo $esc($t('title')); ?> <small class="text-muted fs-6">1.1.7</small>
+      <h1 class="h3 mb-0"><?php echo $esc($t('title')); ?> <small class="text-muted fs-6">1.1.8</small>
         <span class="badge <?php echo $this->isPro ? 'bg-success' : 'bg-secondary'; ?> ms-2"><?php echo $this->isPro ? 'PRO' : 'Free'; ?></span>
       </h1>
       <div class="small text-muted"><?php echo $esc($t('subtitle')); ?> · <?php echo $esc($t('lang_badge')); ?></div>
