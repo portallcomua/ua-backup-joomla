@@ -708,17 +708,13 @@ mysqli_report(MYSQLI_REPORT_OFF);
 function uab_h(string $value): string {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
-function uab_fail(string $message): void {
-    http_response_code(500);
-    echo '<div class="notice error">' . uab_h($message) . '</div>';
-}
 function uab_config_set(string $source, string $property, string $value): string {
     $pattern = '/(public\s+\$' . preg_quote($property, '/') . '\s*=\s*)([\'"]).*?\2(\s*;)/s';
     $updated = preg_replace_callback($pattern, static function ($m) use ($value) {
         return $m[1] . var_export($value, true) . $m[3];
     }, $source, 1, $count);
     if (!is_string($updated) || $count !== 1) {
-        throw new RuntimeException('Не вдалося знайти параметр $' . $property . ' у configuration.php. Файл залишено для ручної перевірки.');
+        throw new RuntimeException('Не вдалося знайти параметр $' . $property . ' у configuration.php. Архів не видалено.');
     }
     return $updated;
 }
@@ -726,8 +722,7 @@ function uab_import_database(mysqli $db, string $file): void {
     if (!is_file($file) || !is_readable($file)) {
         throw new RuntimeException('Файл database.sql відсутній або недоступний для читання.');
     }
-    $size = (int) filesize($file);
-    if ($size < 1) {
+    if ((int) filesize($file) < 1) {
         throw new RuntimeException('Файл database.sql порожній.');
     }
     $sql = file_get_contents($file);
@@ -742,21 +737,125 @@ function uab_import_database(mysqli $db, string $file): void {
     }
     do {
         $result = $db->store_result();
-        if ($result instanceof mysqli_result) {
-            $result->free();
-        }
-        if ($db->errno) {
-            throw new RuntimeException('Помилка SQL під час імпорту: ' . $db->error);
-        }
-        if (!$db->more_results()) {
-            break;
-        }
-        if (!$db->next_result()) {
-            throw new RuntimeException('Помилка SQL під час імпорту: ' . $db->error);
-        }
+        if ($result instanceof mysqli_result) $result->free();
+        if ($db->errno) throw new RuntimeException('Помилка SQL під час імпорту: ' . $db->error);
+        if (!$db->more_results()) break;
+        if (!$db->next_result()) throw new RuntimeException('Помилка SQL під час імпорту: ' . $db->error);
     } while (true);
     if (!$db->query('SET FOREIGN_KEY_CHECKS=1')) {
         throw new RuntimeException('Базу імпортовано, але не вдалося відновити перевірку зовнішніх ключів: ' . $db->error);
+    }
+}
+
+$done = false;
+$error = '';
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    $hostInput = trim((string) ($_POST['host'] ?? 'localhost'));
+    $host = $hostInput;
+    $port = 3306;
+    if (preg_match('/^(.+):(\d+)$/', $hostInput, $hm)) {
+        $host = $hm[1];
+        $port = (int) $hm[2];
+    }
+    $name = trim((string) ($_POST['db'] ?? ''));
+    $user = trim((string) ($_POST['user'] ?? ''));
+    $pass = (string) ($_POST['pass'] ?? '');
+    $liveSite = trim((string) ($_POST['live_site'] ?? ''));
+    $configFile = __DIR__ . '/configuration.php';
+
+    try {
+        if ($name === '' || $user === '') {
+            throw new RuntimeException('Вкажіть назву бази даних і користувача MySQL.');
+        }
+        if ($liveSite !== '' && !preg_match('~^https?://~i', $liveSite)) {
+            throw new RuntimeException('Адреса сайту має починатися з http:// або https://.');
+        }
+        if (!is_file($configFile) || !is_readable($configFile) || !is_writable($configFile)) {
+            throw new RuntimeException('configuration.php не знайдено або він недоступний для запису. Перевірте права доступу.');
+        }
+        $config = file_get_contents($configFile);
+        if (!is_string($config)) throw new RuntimeException('Не вдалося прочитати configuration.php.');
+        foreach (['host' => $hostInput, 'user' => $user, 'password' => $pass, 'db' => $name] as $key => $value) {
+            $config = uab_config_set($config, $key, $value);
+        }
+        $config = uab_config_set($config, 'live_site', $liveSite !== '' ? rtrim($liveSite, '/') . '/' : '');
+        $root = str_replace(chr(92), '/', __DIR__);
+        $config = uab_config_set($config, 'log_path', $root . '/administrator/logs');
+        $config = uab_config_set($config, 'tmp_path', $root . '/tmp');
+
+        $db = @new mysqli($host, $user, $pass, $name, $port);
+        if ($db->connect_errno) {
+            throw new RuntimeException('Не вдалося підключитися до MySQL: ' . $db->connect_error . '. Перевірте host, назву БД, користувача, пароль і надання користувачу прав на цю базу.');
+        }
+        if (!$db->set_charset('utf8mb4')) {
+            throw new RuntimeException('Не вдалося встановити кодування utf8mb4: ' . $db->error);
+        }
+        $existing = $db->query('SHOW TABLES');
+        if (!$existing) throw new RuntimeException('Не вдалося перевірити цільову БД: ' . $db->error);
+        if ($existing->num_rows > 0) {
+            $existing->free();
+            throw new RuntimeException('Цільова база даних не порожня. Створіть нову порожню БД або очистіть цільову перед відновленням. Дані не перезаписувалися.');
+        }
+        $existing->free();
+
+        uab_import_database($db, __DIR__ . '/database.sql');
+
+        $tmpConfig = $configFile . '.uabtmp';
+        if (file_put_contents($tmpConfig, $config, LOCK_EX) === false || !@rename($tmpConfig, $configFile)) {
+            @unlink($tmpConfig);
+            throw new RuntimeException('Базу імпортовано, але не вдалося зберегти нові параметри в configuration.php. Перевірте права запису; файли відновлення залишено.');
+        }
+        $db->close();
+
+        @unlink(__DIR__ . '/database.sql');
+        @unlink(__FILE__);
+        $done = true;
+    } catch (Throwable $e) {
+        if (isset($db) && $db instanceof mysqli) @$db->close();
+        $error = $e->getMessage();
+    }
+}
+?>
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UA Backup — відновлення Joomla</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f2f5;color:#1d2327;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:42px auto;padding:0 18px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.logo{width:46px;height:46px;border-radius:12px;background:#2271b1;color:#fff;display:grid;place-items:center;font-size:24px}
+h1{font-size:25px;margin:0}.muted{color:#646970}.card{background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:24px;margin:16px 0;box-shadow:0 1px 2px #0000000a}
+label{display:block;font-weight:600;margin:14px 0 5px}input{width:100%;padding:11px 12px;border:1px solid #8c8f94;border-radius:6px;font-size:15px}
+button{margin-top:20px;background:#2271b1;color:#fff;border:0;border-radius:6px;padding:12px 20px;font-weight:600;font-size:15px;cursor:pointer}
+.notice{padding:14px 16px;border-radius:8px;margin:14px 0}.error{background:#fcf0f1;border-left:4px solid #d63638}.success{background:#edfaef;border-left:4px solid #00a32a}
+.help{font-size:13px;color:#646970;margin-top:5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.wrap{margin:20px auto}.card{padding:18px}.grid{grid-template-columns:1fr}h1{font-size:21px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="brand"><div class="logo">🗄</div><div><h1>UA Backup</h1><div class="muted">Відновлення резервної копії Joomla</div></div></div>
+<?php if ($done): ?>
+<div class="card"><div class="notice success"><strong>Відновлення завершено!</strong><br>Базу даних імпортовано, configuration.php оновлено для цього сервера. Тимчасовий інсталятор і SQL-файл видалено.</div><p>Тепер відкрийте головну сторінку сайту та увійдіть в адміністративну панель.</p></div>
+<?php else: ?>
+<div class="card">
+<p class="muted">Вкажіть параметри порожньої бази даних на цільовому сервері. Майстер імпортує таблиці, перепише підключення Joomla, а також оновить локальні шляхи тимчасових файлів і журналів.</p>
+<?php if ($error !== ''): ?><div class="notice error"><strong>Помилка відновлення</strong><br><?php echo uab_h($error); ?></div><?php endif; ?>
+<form method="post">
+<div class="grid">
+<div><label for="host">MySQL host</label><input id="host" name="host" value="<?php echo uab_h((string)($_POST['host'] ?? 'localhost')); ?>" required><div class="help">Наприклад localhost або localhost:3307</div></div>
+<div><label for="db">Назва бази даних</label><input id="db" name="db" value="<?php echo uab_h((string)($_POST['db'] ?? '')); ?>" required></div>
+</div>
+<label for="user">Користувач MySQL</label><input id="user" name="user" value="<?php echo uab_h((string)($_POST['user'] ?? '')); ?>" required>
+<label for="pass">Пароль MySQL</label><input id="pass" name="pass" type="password" autocomplete="new-password">
+<label for="live_site">Адреса локального сайту (необов'язково)</label><input id="live_site" name="live_site" value="<?php echo uab_h((string)($_POST['live_site'] ?? '')); ?>" placeholder="http://localhost/demos.zp.ua">
+<div class="help">Префікс таблиць зберігається з резервної копії. Для безпечного відновлення використовуйте нову порожню базу даних.</div>
+<button type="submit">Відновити сайт</button>
+</form></div>
+<?php endif; ?>
+</main></body></html>
+PHP;
     }
 }
 
