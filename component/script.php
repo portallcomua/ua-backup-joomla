@@ -75,7 +75,8 @@ class com_uabackupInstallerScript
                 @unlink($psr4Cache);
             }
         } catch (\Throwable $e) {
-            // Never interrupt extension installation because update-site registration failed.
+            // Keep installation safe, but leave a diagnostic in the PHP/Joomla error log.
+            error_log('[UA Backup PRO] Update-site registration failed: ' . $e->getMessage());
         }
     }
 }
