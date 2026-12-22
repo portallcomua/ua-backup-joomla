@@ -1,16 +1,18 @@
 # UA Backup PRO for Joomla
 
-**Current version: 1.1.7**
+**Current version: 1.1.8**
 
 Full Joomla site backup and restore component with a separate PRO sync capability.
 
 ## Features
-- Full files + database backup into one ZIP.
-- Multi-step backup with live progress and Stop button to avoid request timeouts.
-- Streaming downloads and standalone `installer.php` restore wizard.
+- Full website files and database backup in one ZIP archive.
+- Multi-step backup with live progress and Stop button.
+- Responsive administration dashboard styled consistently with the WordPress UA Backup plugin.
+- Restore wizard asks for the destination MySQL connection, checks that the target database is empty, imports SQL with error reporting, and updates Joomla's `configuration.php` database credentials, live site URL, and local log/tmp paths.
+- Failed restores retain the SQL file and installer so the issue can be corrected without losing the backup.
 - Free edition: full ZIP backups, archive downloads/deletion, restore wizard and self-test.
 - PRO edition: all Free features plus Local ↔ Hosting synchronization using a Sync Key.
-- Dashboard displays the Free/PRO comparison and the configured Pay Box price and checkout options.
+- Dashboard displays the Free/PRO comparison and configured Pay Box price and checkout options.
 - Ukrainian and English interface with automatic locale selection.
 - GitHub update notifications and Joomla extension update manifest. PRO status is checked on dashboard load so successful payments appear automatically.
 - PRO checkout and entitlement through UA Project Manager / Pay Box (Freemius configuration is managed centrally).
