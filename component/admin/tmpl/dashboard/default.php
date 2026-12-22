@@ -22,7 +22,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
 <div class="container-fluid py-2 uab-tabs">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
-      <h1 class="h3 mb-0"><?php echo $esc($t('title')); ?> <small class="text-muted fs-6">1.1.1</small>
+      <h1 class="h3 mb-0"><?php echo $esc($t('title')); ?> <small class="text-muted fs-6">1.1.3</small>
         <span class="badge <?php echo $this->isPro ? 'bg-success' : 'bg-secondary'; ?> ms-2"><?php echo $this->isPro ? 'PRO' : 'Free'; ?></span>
       </h1>
       <div class="small text-muted"><?php echo $esc($t('subtitle')); ?> · <?php echo $esc($t('lang_badge')); ?></div>
@@ -135,7 +135,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
         <button type="button" id="uab-check-lic" class="btn btn-outline-primary"><?php echo $esc($t('btn_verify_pay')); ?></button>
         <button type="button" id="uab-check-upd" class="btn btn-outline-secondary"><?php echo $esc($t('btn_check_update')); ?></button>
       </div>
-      <div id="uab-upd-info" class="small text-muted">v1.1.1 → v<?php echo $esc($this->updateInfo['latest'] ?? '1.1.1'); ?></div>
+      <div id="uab-upd-info" class="small text-muted">v1.1.3 → v<?php echo $esc($this->updateInfo['latest'] ?? '1.1.3'); ?></div>
     </section>
   </div>
 </div>
@@ -355,7 +355,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
     try { const r = await api('checkLicense'); msg(r.license.valid ? 'PRO Active' : 'Free Edition'); } catch(e){ msg(e.message, true); }
   });
   document.getElementById('uab-check-upd')?.addEventListener('click', async () => {
-    try { const r = await api('checkUpdate'); document.getElementById('uab-upd-info').textContent = 'v1.1.1 → v' + r.latest; msg('GitHub checked'); } catch(e){ msg(e.message, true); }
+    try { const r = await api('checkUpdate'); document.getElementById('uab-upd-info').textContent = 'v1.1.3 → v' + r.latest; msg('GitHub checked'); } catch(e){ msg(e.message, true); }
   });
 })();
 </script>
