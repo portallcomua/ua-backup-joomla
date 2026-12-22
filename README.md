@@ -1,6 +1,6 @@
 # UA Backup PRO for Joomla
 
-**Current version: 1.1.1**
+**Current version: 1.1.4**
 
 Full Joomla site backup and restore component with a separate PRO sync capability.
 
@@ -10,7 +10,7 @@ Full Joomla site backup and restore component with a separate PRO sync capabilit
 - Streaming downloads and standalone `installer.php` restore wizard.
 - Local ↔ hosting synchronization gated by PRO entitlement.
 - Ukrainian and English interface with automatic locale selection.
-- GitHub update notifications and Joomla extension update manifest.
+- GitHub update notifications and Joomla extension update manifest. PRO status is checked on dashboard load so successful payments appear automatically.
 - PRO checkout and entitlement through UA Project Manager / Pay Box (Freemius configuration is managed centrally).
 
 ## Requirements
