@@ -399,6 +399,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
       activeRunId = null;
       cancelRequested = false;
       createBtn.disabled = false;
+      refreshBackupLimitState();
       if (cancelBtn) { cancelBtn.classList.add('d-none'); cancelBtn.disabled = false; }
     }
   });
