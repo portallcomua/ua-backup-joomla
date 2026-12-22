@@ -9,13 +9,13 @@ use Joomla\CMS\Http\HttpFactory;
 
 final class Updater
 {
-    public const CURRENT_VERSION = '1.1.1';
+    public const CURRENT_VERSION = '1.1.3';
     private const VERSION_URL = 'https://raw.githubusercontent.com/portallcomua/ua-backup-joomla/main/version.json';
 
     /** @return array<string, mixed> */
     public static function check(bool $force = false): array
     {
-        $cached = Storage::read('github_update', []);
+        $cached = Storage::read('github_update_113', []);
         if (!$force && !empty($cached['checked']) && (time() - (int) $cached['checked']) < 21600) {
             return $cached;
         }
