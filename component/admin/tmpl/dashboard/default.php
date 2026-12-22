@@ -33,7 +33,7 @@ $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-
   <?php if (!empty($this->updateInfo['has_update'])): ?>
     <div class="alert alert-warning d-flex justify-content-between align-items-center">
       <span><?php echo $uk ? 'Доступна нова версія на GitHub:' : 'New version available on GitHub:'; ?> <strong>v<?php echo $esc($this->updateInfo['latest']); ?></strong></span>
-      <a class="btn btn-sm btn-dark" href="<?php echo $esc($this->updateInfo['download_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo $esc($t('btn_download')); ?></a>
+      <a class="btn btn-sm btn-dark" href="index.php?option=com_installer&amp;view=updates"><?php echo $uk ? 'Оновити через Joomla' : 'Update through Joomla'; ?></a>
     </div>
   <?php endif; ?>
 
