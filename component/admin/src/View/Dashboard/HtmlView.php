@@ -17,6 +17,7 @@ use UAServer\Component\UABackup\Administrator\Model\Updater;
 final class HtmlView extends BaseView
 {
     public array $backups = [];
+    public int $freeBackupLimit = 5;
     public array $updateInfo = [];
     public bool $isPro = false;
     public string $checkoutUrl = '';
