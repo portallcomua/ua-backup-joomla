@@ -1,6 +1,6 @@
 # UA Backup PRO for Joomla
 
-**Current version: 1.1.4**
+**Current version: 1.1.5**
 
 Full Joomla site backup and restore component with a separate PRO sync capability.
 
