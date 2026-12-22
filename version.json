@@ -1,5 +1,5 @@
 {
-  "version": "1.1.2",
+  "version": "1.1.3",
   "name": "UA Backup PRO",
   "slug": "ua-backup-joomla",
   "cms": "joomla",
@@ -7,6 +7,6 @@
   "homepage": "https://uaserver.pp.ua/ua-backup-joomla/",
   "requires_joomla": "4.4",
   "requires_php": "8.1",
-  "changelog": "Release 1.1.2: synchronize the Joomla component manifest, version endpoint, update feed and installable archive name.",
-  "package": "https://github.com/portallcomua/ua-backup-joomla/releases/latest/download/com_uabackup-1.1.2.zip"
+  "changelog": "Release 1.1.3: synchronize the dashboard version and refresh the internal GitHub update check cache.",
+  "package": "https://github.com/portallcomua/ua-backup-joomla/releases/latest/download/com_uabackup-1.1.3.zip"
 }
