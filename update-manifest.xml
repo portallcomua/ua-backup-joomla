@@ -10,6 +10,7 @@
     <downloads>
       <downloadurl type="full" format="zip">https://github.com/portallcomua/ua-backup-joomla/releases/download/v1.2.1/com_uabackup-1.2.1.zip</downloadurl>
     </downloads>
+    <sha256>9aa4ef5dc03bc016b9567cbfb629d48be34307c14b12a127c2a75b6b1848f92c</sha256>
     <targetplatform name="joomla" version="(4[.]4|4[.]5|5[.][0-9]+|6[.][0-9]+)" />
     <php_minimum>8.1</php_minimum>
   </update>
