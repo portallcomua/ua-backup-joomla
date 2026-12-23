@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "name": "UA Backup PRO",
   "slug": "ua-backup-joomla",
   "cms": "joomla",
@@ -7,6 +7,6 @@
   "homepage": "https://uaserver.pp.ua/ua-backup-joomla/",
   "requires_joomla": "4.4",
   "requires_php": "8.1",
-  "changelog": "Release 1.2.0: Added an enforced Free limit of five stored backups, unlimited PRO backups, clear Free/PRO comparison, accurate dashboard version, and improved update-site registration diagnostics.",
-  "package": "https://github.com/portallcomua/ua-backup-joomla/releases/latest/download/com_uabackup-1.2.0.zip"
+  "changelog": "Release 1.2.1: Fix UAPM/Pay Box whitelist activation, bind cached PRO status to the current domain and administrator email, and synchronize the Joomla updater version.",
+  "package": "https://github.com/portallcomua/ua-backup-joomla/releases/latest/download/com_uabackup-1.2.1.zip"
 }

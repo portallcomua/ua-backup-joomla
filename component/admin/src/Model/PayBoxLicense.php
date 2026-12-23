@@ -94,39 +94,56 @@ final class PayBoxLicense
     /** @return array<string, mixed> */
     public static function status(bool $force = false): array
     {
-        $cached = Storage::read('paybox_status', []);
-        if (!$force && !empty($cached['checked']) && (time() - (int) $cached['checked']) < 21600) {
-            return $cached;
-        }
         $email = self::buyerEmail();
         $domain = self::siteDomain();
+        $cached = Storage::read('paybox_status', []);
+        $checked = (int) ($cached['checked'] ?? 0);
+        $cacheMatches = hash_equals((string) ($cached['domain'] ?? ''), $domain)
+            && strtolower((string) ($cached['email'] ?? '')) === $email;
+
+        if (!$force && $cacheMatches && $checked > 0 && (time() - $checked) < 21600) {
+            return $cached;
+        }
+
         try {
             $resp = HttpFactory::getHttp()->post(
                 self::API_BASE . '/license/status',
                 ['service' => self::SERVICE, 'email' => $email, 'domain' => $domain],
-                ['Accept' => 'application/json'],
+                ['Accept' => 'application/json', 'User-Agent' => 'UA-Backup-Joomla/1.2.1'],
                 10
             );
             $data = json_decode((string) $resp->body, true);
             if ($resp->code === 200 && is_array($data)) {
                 $env = strtolower(trim((string) ($data['environment'] ?? 'production')));
-                $live = ($env === '' || $env === '0' || in_array($env, ['production', 'live'], true));
+                $isWhitelist = in_array($env, ['whitelist', 'allowlist'], true);
+                $live = $isWhitelist || $env === '' || $env === '0' || in_array($env, ['production', 'live'], true);
                 $valid = (!empty($data['valid']) || !empty($data['premium'])) && $live;
-                $res = ['valid' => $valid, 'status' => (string) ($data['state'] ?? $data['status'] ?? 'free'), 'checked' => time()];
+                $res = [
+                    'valid' => $valid,
+                    'status' => (string) ($data['state'] ?? $data['status'] ?? ($valid ? 'active' : 'free')),
+                    'environment' => $env,
+                    'email' => $email,
+                    'domain' => $domain,
+                    'checked' => time(),
+                ];
                 Storage::write('paybox_status', $res);
                 return $res;
             }
         } catch (\Throwable $e) {
         }
-        return !empty($cached['valid']) && (time() - (int) ($cached['checked'] ?? 0)) <= 604800
+
+        return $cacheMatches && !empty($cached['valid']) && $checked > 0 && (time() - $checked) <= 604800
             ? $cached
-            : ['valid' => false, 'status' => 'free', 'checked' => time()];
+            : ['valid' => false, 'status' => 'free', 'email' => $email, 'domain' => $domain, 'checked' => time()];
     }
 
     public static function isPro(): bool
     {
         $c = Storage::read('paybox_status', []);
-        return !empty($c['valid']) && (time() - (int) ($c['checked'] ?? 0)) <= 604800;
+        return !empty($c['valid'])
+            && hash_equals((string) ($c['domain'] ?? ''), self::siteDomain())
+            && strtolower((string) ($c['email'] ?? '')) === self::buyerEmail()
+            && (time() - (int) ($c['checked'] ?? 0)) <= 604800;
     }
 
     /** @return array<string, mixed> */

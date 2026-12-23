@@ -2,12 +2,12 @@
 <extension type="component" method="upgrade" scriptfile="script.php">
   <name>com_uabackup</name>
   <author>UAServer</author>
-  <version>1.2.0</version>
+  <version>1.2.1</version>
   <description>UA Backup PRO for Joomla — full site &amp; database ZIP backup, reliable standalone restore wizard with database and configuration migration, Local ↔ Hosting sync, uk/en, GitHub updates, and Pay Box PRO.</description>
   <license>GPL-2.0-or-later</license>
   <namespace path="src">UAServer\Component\UABackup</namespace>
   <administration>
-    <menu>UA Backup PRO v1.2.0</menu>
+    <menu>UA Backup PRO v1.2.1</menu>
     <files folder="admin">
       <filename>index.html</filename>
       <folder>services</folder>

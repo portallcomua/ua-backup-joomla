@@ -9,13 +9,13 @@ use Joomla\CMS\Http\HttpFactory;
 
 final class Updater
 {
-    public const CURRENT_VERSION = '1.1.3';
+    public const CURRENT_VERSION = '1.2.1';
     private const VERSION_URL = 'https://raw.githubusercontent.com/portallcomua/ua-backup-joomla/main/version.json';
 
     /** @return array<string, mixed> */
     public static function check(bool $force = false): array
     {
-        $cached = Storage::read('github_update_113', []);
+        $cached = Storage::read('github_update_121', []);
         if (!$force && !empty($cached['checked']) && (time() - (int) $cached['checked']) < 21600) {
             return $cached;
         }
@@ -40,7 +40,7 @@ final class Updater
             }
         } catch (\Throwable $e) {
         }
-        Storage::write('github_update', $res);
+        Storage::write('github_update_121', $res);
         return $res;
     }
 }

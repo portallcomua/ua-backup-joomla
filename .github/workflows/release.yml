@@ -25,6 +25,8 @@ jobs:
           test -n "$VERSION"
           grep -q "<version>$VERSION</version>" update-manifest.xml
           grep -q "\"version\": \"$VERSION\"" version.json
+          grep -q "CURRENT_VERSION = '$VERSION'" component/admin/src/Model/Updater.php
+          grep -q "whitelist" component/admin/src/Model/PayBoxLicense.php
       - name: Build and verify Joomla component ZIP
         run: |
           set -euo pipefail
