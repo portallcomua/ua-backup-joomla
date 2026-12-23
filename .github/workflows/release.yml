@@ -47,3 +47,30 @@ jobs:
           else
             gh release create "v$VERSION" "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --title "UA Backup for Joomla $VERSION" --generate-notes
           fi
+      - name: Generate SHA-256 update checksum
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n -E 's#.*<version>([^<]+)</version>.*#\\1#p' component/uabackup.xml | head -1)"
+          SHA256="$(sha256sum "com_uabackup-$VERSION.zip" | awk '{print $1}')"
+          SHA256="$SHA256" python3 <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          path = "update-manifest.xml"
+          tree = ET.parse(path)
+          update = tree.getroot().find("update")
+          if update is None:
+              raise SystemExit("Missing Joomla update record")
+          node = update.find("sha256")
+          if node is None:
+              node = ET.SubElement(update, "sha256")
+          node.text = os.environ["SHA256"]
+          ET.indent(tree, space="  ")
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update-manifest.xml
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: add SHA-256 checksum for UA Backup Joomla $VERSION"
+            git push origin HEAD:main
+          fi
