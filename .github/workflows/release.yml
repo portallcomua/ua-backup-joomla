@@ -21,7 +21,7 @@ jobs:
           set -euo pipefail
           find component -name '*.php' -print0 | xargs -0 -r -n1 php -l
           php -r '$x=simplexml_load_file("component/uabackup.xml"); if (!$x) exit(1);'
-          VERSION="$(sed -n -E 's#.*<version>([^<]+)</version>.*#\1#p' component/uabackup.xml | head -1)"
+          VERSION="$(grep -o '<version>[^<]*' component/uabackup.xml | head -1 | cut -d '>' -f2)"
           test -n "$VERSION"
           grep -q "<version>$VERSION</version>" update-manifest.xml
           grep -q "\"version\": \"$VERSION\"" version.json
@@ -30,7 +30,7 @@ jobs:
       - name: Build and verify Joomla component ZIP
         run: |
           set -euo pipefail
-          VERSION="$(sed -n -E 's#.*<version>([^<]+)</version>.*#\1#p' component/uabackup.xml | head -1)"
+          VERSION="$(grep -o '<version>[^<]*' component/uabackup.xml | head -1 | cut -d '>' -f2)"
           mkdir -p build/com_uabackup
           cp -R component/. build/com_uabackup/
           (cd build/com_uabackup && zip -qr "../../com_uabackup-$VERSION.zip" .)
@@ -40,7 +40,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          VERSION="$(sed -n -E 's#.*<version>([^<]+)</version>.*#\1#p' component/uabackup.xml | head -1)"
+          VERSION="$(grep -o '<version>[^<]*' component/uabackup.xml | head -1 | cut -d '>' -f2)"
           ARCHIVE="com_uabackup-$VERSION.zip"
           if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "v$VERSION" "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --clobber
@@ -50,7 +50,7 @@ jobs:
       - name: Generate SHA-256 update checksum
         run: |
           set -euo pipefail
-          VERSION="$(sed -n -E 's#.*<version>([^<]+)</version>.*#\\1#p' component/uabackup.xml | head -1)"
+          VERSION="$(grep -o '<version>[^<]*' component/uabackup.xml | head -1 | cut -d '>' -f2)"
           SHA256="$(sha256sum "com_uabackup-$VERSION.zip" | awk '{print $1}')"
           SHA256="$SHA256" python3 <<'PY'
           import os
