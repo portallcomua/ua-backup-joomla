@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <updates>
   <update>
     <name>UA Backup PRO</name>
@@ -10,7 +10,7 @@
     <downloads>
       <downloadurl type="full" format="zip">https://github.com/portallcomua/ua-backup-joomla/releases/download/v1.2.1/com_uabackup-1.2.1.zip</downloadurl>
     </downloads>
-    <sha256>9aa4ef5dc03bc016b9567cbfb629d48be34307c14b12a127c2a75b6b1848f92c</sha256>
+    <sha256>9b47a470d27c28e4dc965a67a9b0171540108942501579fc93348066f161d8bd</sha256>
     <targetplatform name="joomla" version="(4[.]4|4[.]5|5[.][0-9]+|6[.][0-9]+)" />
     <php_minimum>8.1</php_minimum>
   </update>
